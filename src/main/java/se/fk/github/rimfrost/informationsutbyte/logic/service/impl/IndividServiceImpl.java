@@ -47,8 +47,6 @@ public class IndividServiceImpl implements IndividService
    }
 
    @Override
-   // synchronized so that two concurrent PUTs cannot both claim the same personnummer
-   // between the check and the save.
    public synchronized IndividPutResponse putIndivid(IndividPutRequest request)
    {
       var individId = request.individ().id();

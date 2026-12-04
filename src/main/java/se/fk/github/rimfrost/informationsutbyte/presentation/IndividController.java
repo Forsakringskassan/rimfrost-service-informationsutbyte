@@ -12,6 +12,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
 import se.fk.github.rimfrost.informationsutbyte.logic.service.IndividService;
 import se.fk.github.rimfrost.informationsutbyte.presentation.util.PresentationMapper;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.IndividControllerApi;
@@ -22,6 +23,8 @@ import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.m
 
 @ApplicationScoped
 @Path("")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
 public class IndividController implements IndividControllerApi
 {
    @Inject
@@ -33,14 +36,6 @@ public class IndividController implements IndividControllerApi
    @Override
    @POST
    @Path("/individ/sok")
-   @Consumes(
-   {
-         "application/json"
-   })
-   @Produces(
-   {
-         "application/json"
-   })
    public SokIndividResponse searchIndivid(@Valid @NotNull Idtyp idtyp)
    {
       var response = individService.searchIndivid(mapper.toIndividSokRequest(idtyp));
@@ -50,10 +45,6 @@ public class IndividController implements IndividControllerApi
    @Override
    @GET
    @Path("/individ/{id}")
-   @Produces(
-   {
-         "application/json"
-   })
    public Individ getIndivid(UUID id)
    {
       var response = individService.getIndivid(mapper.toIndividGetRequest(id));
@@ -63,14 +54,6 @@ public class IndividController implements IndividControllerApi
    @Override
    @PUT
    @Path("/individ/{id}")
-   @Consumes(
-   {
-         "application/json"
-   })
-   @Produces(
-   {
-         "application/json"
-   })
    public Individ putIndivid(UUID id, @Valid @NotNull PutIndividRequest putIndividRequest)
    {
       if (!id.equals(putIndividRequest.getIndivid().getId()))
