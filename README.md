@@ -1,6 +1,6 @@
 # rimfrost-service-informationsutbyte
 
-Quarkus service that implements the Informationsutbyte API from
+Quarkus mock service that implements the Informationsutbyte API from
 [rimfrost-service-informationsutbyte-openapi](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi)
 (`se.fk.rimfrost.informationsutbyte:rimfrost-service-informationsutbyte-openapi-jaxrs-spec`).
 
