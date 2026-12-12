@@ -28,7 +28,7 @@
     <dependency>
       <groupId>se.fk.rimfrost.informationsutbyte</groupId>
       <artifactId>rimfrost-service-informationsutbyte-openapi-jaxrs-spec</artifactId>
-      <version>0.0.1</version>
+      <version>0.0.3</version>
     </dependency>
   </dependencies>
 
