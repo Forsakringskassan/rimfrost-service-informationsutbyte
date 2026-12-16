@@ -1,139 +1,179 @@
 package se.fk.github.rimfrost.informationsutbyte;
 
-import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPersonnummer;
-import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPutIndividRequest;
+import static io.restassured.RestAssured.given;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPatchInkomstRequest;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPatchPeriodiseringRequest;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPostInkomstRequestKapital;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPostInkomstRequestTjanst;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPostPeriodiseringRequest;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.FysiskPerson;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Idtyp;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Informationsutbyteshandelse;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Inkomst;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.InkomstAvTjanst;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Periodisering;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PutIndividRequest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.InkomstPatch;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PeriodiseringPatch;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PostInkomstRequest;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PostPeriodiseringRequest;
 
+/** Requests rejected before informationsregistrering is called. */
 @QuarkusTest
 public class IndividControllerValidationTest extends IndividTestBase
 {
-   @Test
-   void should_return_400_when_body_missing_on_put()
+   @AfterEach
+   void should_not_call_informationsregistrering()
    {
-      putIndivid(UUID.randomUUID(), null, 400);
+      verifyNoInteractions(adapter);
    }
 
    @Test
-   void should_return_400_when_path_id_differs_from_individ_id_on_put()
+   void should_return_400_when_body_missing_on_post_inkomst()
    {
-      putIndivid(UUID.randomUUID(), createPutIndividRequest(), 400);
+      authorized(null).post(inkomstPath(UUID.randomUUID())).then().statusCode(400);
    }
 
    @Test
-   void should_return_400_when_inkomst_typ_unknown_on_put()
+   void should_return_400_when_body_missing_on_patch_inkomst()
    {
-      var id = UUID.randomUUID();
+      authorized(null).patch(inkomstPath(UUID.randomUUID(), UUID.randomUUID())).then().statusCode(400);
+   }
+
+   @Test
+   void should_return_400_when_body_missing_on_post_periodisering()
+   {
+      authorized(null).post(periodiseringPath(UUID.randomUUID(), UUID.randomUUID())).then().statusCode(400);
+   }
+
+   @Test
+   void should_return_400_when_body_missing_on_patch_periodisering()
+   {
+      authorized(null).patch(periodiseringPath(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()))
+            .then().statusCode(400);
+   }
+
+   @Test
+   void should_return_400_when_inkomst_typ_unknown_on_post()
+   {
       var body = """
-            {"individ":{"id":"%s","fysiskPerson":{"pnr":"19900101-1234","fornamn":"A","efternamn":"B","kon":"K",
-            "inkomster":[{"typ":"OKAND","id":"%s","version":1,"belopp":1.0,"datum":"2026-01-01","from":"2026-01-01"}]}},
-            "informationsutbyteshandelse":{"uppgiftslamnandeTypId":"%s","mottagare":{"typId":"%s","varde":"x"},
-            "kanaltypId":"%s","orsak":"o","handelsedatum":"2026-01-01T00:00:00Z"}}
-            """.formatted(id, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
-      putIndivid(id, body, 400);
+            {"inkomst":{"typ":"OKAND","belopp":1.0,"datum":"2026-01-01","from":"2026-01-01"},
+            "informationsutbyteshandelse":{"uppgiftslamnandeTypId":"%s","kanaltypId":"%s","orsak":"o"}}
+            """.formatted(UUID.randomUUID(), UUID.randomUUID());
+      authorized(body).post(inkomstPath(UUID.randomUUID())).then().statusCode(400);
    }
 
    @ParameterizedTest(name = "{0}")
-   @MethodSource("invalidPutIndividRequests")
-   void should_return_400_on_invalid_put(String description, Consumer<PutIndividRequest> invalidate)
+   @MethodSource("invalidPostInkomstRequests")
+   void should_return_400_on_invalid_post_inkomst(String description, Consumer<PostInkomstRequest> invalidate)
    {
-      var request = createPutIndividRequest();
-      var id = request.getIndivid().getId();
+      var request = createPostInkomstRequestTjanst();
       invalidate.accept(request);
-      putIndivid(id, request, 400);
+      authorized(request).post(inkomstPath(UUID.randomUUID())).then().statusCode(400);
    }
 
-   static Stream<Arguments> invalidPutIndividRequests()
+   static Stream<Arguments> invalidPostInkomstRequests()
    {
       return Stream.of(
-            put("individ null", r -> r.setIndivid(null)),
-            put("individ.id null", r -> r.getIndivid().setId(null)),
-            put("fysiskPerson null", r -> r.getIndivid().setFysiskPerson(null)),
-            put("pnr null", r -> fysiskPerson(r).setPnr(null)),
-            put("fornamn null", r -> fysiskPerson(r).setFornamn(null)),
-            put("efternamn null", r -> fysiskPerson(r).setEfternamn(null)),
-            put("kon null", r -> fysiskPerson(r).setKon(null)),
-            put("inkomster null", r -> fysiskPerson(r).setInkomster(null)),
-            put("inkomst.typ null", r -> inkomst(r).setTyp(null)),
-            put("inkomst.id null", r -> inkomst(r).setId(null)),
-            put("inkomst.version null", r -> inkomst(r).setVersion(null)),
-            put("inkomst.belopp null", r -> inkomst(r).setBelopp(null)),
-            put("inkomst.datum null", r -> inkomst(r).setDatum(null)),
-            put("inkomst.from null", r -> inkomst(r).setFrom(null)),
-            put("periodiseringar null", r -> ((InkomstAvTjanst) inkomst(r)).setPeriodiseringar(null)),
-            put("periodisering.id null", r -> periodisering(r).setId(null)),
-            put("periodisering.version null", r -> periodisering(r).setVersion(null)),
-            put("periodisering.from null", r -> periodisering(r).setFrom(null)),
-            put("periodisering.tom null", r -> periodisering(r).setTom(null)),
-            put("periodisering.summaForPeriod null", r -> periodisering(r).setSummaForPeriod(null)),
-            put("informationsutbyteshandelse null", r -> r.setInformationsutbyteshandelse(null)),
-            put("uppgiftslamnandeTypId null", r -> handelse(r).setUppgiftslamnandeTypId(null)),
-            put("mottagare null", r -> handelse(r).setMottagare(null)),
-            put("mottagare.typId null", r -> handelse(r).getMottagare().setTypId(null)),
-            put("mottagare.varde null", r -> handelse(r).getMottagare().setVarde(null)),
-            put("kanaltypId null", r -> handelse(r).setKanaltypId(null)),
-            put("orsak null", r -> handelse(r).setOrsak(null)),
-            put("handelsedatum null", r -> handelse(r).setHandelsedatum(null)));
+            postInkomst("inkomst null", r -> r.setInkomst(null)),
+            postInkomst("inkomst.belopp null", r -> r.getInkomst().setBelopp(null)),
+            postInkomst("inkomst.datum null", r -> r.getInkomst().setDatum(null)),
+            postInkomst("inkomst.from null", r -> r.getInkomst().setFrom(null)),
+            postInkomst("informationsutbyteshandelse null", r -> r.setInformationsutbyteshandelse(null)),
+            postInkomst("uppgiftslamnandeTypId null",
+                  r -> r.getInformationsutbyteshandelse().setUppgiftslamnandeTypId(null)),
+            postInkomst("kanaltypId null", r -> r.getInformationsutbyteshandelse().setKanaltypId(null)),
+            postInkomst("orsak null", r -> r.getInformationsutbyteshandelse().setOrsak(null)));
+   }
+
+   @ParameterizedTest(name = "{0}")
+   @MethodSource("invalidPostPeriodiseringRequests")
+   void should_return_400_on_invalid_post_periodisering(String description,
+         Consumer<PostPeriodiseringRequest> invalidate)
+   {
+      var request = createPostPeriodiseringRequest();
+      invalidate.accept(request);
+      authorized(request).post(periodiseringPath(UUID.randomUUID(), UUID.randomUUID())).then().statusCode(400);
+   }
+
+   static Stream<Arguments> invalidPostPeriodiseringRequests()
+   {
+      return Stream.of(
+            postPeriodisering("periodisering null", r -> r.setPeriodisering(null)),
+            postPeriodisering("periodisering.from null", r -> r.getPeriodisering().setFrom(null)),
+            postPeriodisering("periodisering.tom null", r -> r.getPeriodisering().setTom(null)),
+            postPeriodisering("periodisering.summaForPeriod null", r -> r.getPeriodisering().setSummaForPeriod(null)),
+            postPeriodisering("informationsutbyteshandelse null", r -> r.setInformationsutbyteshandelse(null)));
    }
 
    @Test
-   void should_return_400_when_body_missing_on_search()
+   void should_return_400_on_patch_inkomst_without_inkomst()
    {
-      searchIndivid(null, 400);
+      var request = createPatchInkomstRequest(new InkomstPatch());
+      request.setInkomst(null);
+      authorized(request).patch(inkomstPath(UUID.randomUUID(), UUID.randomUUID())).then().statusCode(400);
    }
 
-   @ParameterizedTest(name = "{0}")
-   @MethodSource("invalidSearchRequests")
-   void should_return_400_on_invalid_search(String description, Consumer<Idtyp> invalidate)
+   @Test
+   void should_return_400_on_patch_periodisering_without_informationsutbyteshandelse()
    {
-      var idtyp = createPersonnummer("19900101-1234");
-      invalidate.accept(idtyp);
-      searchIndivid(idtyp, 400);
+      var request = createPatchPeriodiseringRequest(new PeriodiseringPatch());
+      request.setInformationsutbyteshandelse(null);
+      authorized(request).patch(periodiseringPath(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()))
+            .then().statusCode(400);
    }
 
-   static Stream<Arguments> invalidSearchRequests()
+   @ParameterizedTest(name = "Authorization: {0}")
+   @NullSource
+   @ValueSource(strings =
    {
-      return Stream.of(
-            Arguments.of("typId null", (Consumer<Idtyp>) idtyp -> idtyp.setTypId(null)),
-            Arguments.of("varde null", (Consumer<Idtyp>) idtyp -> idtyp.setVarde(null)));
+         "", "Basic abc", "Bearer ", "Bearer no-separator", "Bearer userId:",
+         "Bearer :varde"
+   })
+   void should_return_401_on_post_inkomst_when_identity_cannot_be_resolved(String authorization)
+   {
+      var request = given().contentType(ContentType.JSON).body(createPostInkomstRequestKapital());
+      if (authorization != null)
+      {
+         request.header("Authorization", authorization);
+      }
+      request.post(inkomstPath(UUID.randomUUID())).then().statusCode(401);
    }
 
-   private static Arguments put(String description, Consumer<PutIndividRequest> invalidate)
+   @Test
+   void should_return_503_on_post_inkomst_when_identity_service_unavailable()
+   {
+      postInkomstWithAuthorization(FakeIdentityResource.UNAVAILABLE_TOKEN).then().statusCode(503);
+   }
+
+   @Test
+   void should_return_500_on_post_inkomst_when_identity_varde_is_not_uuid()
+   {
+      postInkomstWithAuthorization("Bearer 4c34906c-03d9-425f-9a1a-062ef6eb88c7:197001011234").then().statusCode(500);
+   }
+
+   private Response postInkomstWithAuthorization(String authorization)
+   {
+      return given().contentType(ContentType.JSON).body(createPostInkomstRequestKapital())
+            .header("Authorization", authorization)
+            .post(inkomstPath(UUID.randomUUID()));
+   }
+
+   private static Arguments postInkomst(String description, Consumer<PostInkomstRequest> invalidate)
    {
       return Arguments.of(description, invalidate);
    }
 
-   private static FysiskPerson fysiskPerson(PutIndividRequest request)
+   private static Arguments postPeriodisering(String description, Consumer<PostPeriodiseringRequest> invalidate)
    {
-      return request.getIndivid().getFysiskPerson();
-   }
-
-   private static Inkomst inkomst(PutIndividRequest request)
-   {
-      return fysiskPerson(request).getInkomster().getFirst();
-   }
-
-   private static Periodisering periodisering(PutIndividRequest request)
-   {
-      return ((InkomstAvTjanst) inkomst(request)).getPeriodiseringar().getFirst();
-   }
-
-   private static Informationsutbyteshandelse handelse(PutIndividRequest request)
-   {
-      return request.getInformationsutbyteshandelse();
+      return Arguments.of(description, invalidate);
    }
 }

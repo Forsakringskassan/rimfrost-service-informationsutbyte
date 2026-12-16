@@ -1,18 +1,46 @@
 # rimfrost-service-informationsutbyte
 
-Quarkus mock service that implements the Informationsutbyte API from
+Quarkus service that implements the Informationsutbyte API from
 [rimfrost-service-informationsutbyte-openapi](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte-openapi)
-(`se.fk.rimfrost.informationsutbyte:rimfrost-service-informationsutbyte-openapi-jaxrs-spec`).
+(`se.fk.rimfrost.informationsutbyte:rimfrost-service-informationsutbyte-openapi-jaxrs-spec`) and passes every
+operation on to Informationsregistrering through `rimfrost-adapter-informationsregistrering`. The service stores
+nothing itself.
 
 ## Endpoints
 
-| Method | Path            | Description |
-|--------|-----------------|-------------|
-| POST   | `/individ/sok`  | Find an individ by identifier (`Idtyp`). Matches `varde` against the personnummer. Returns 404 if none is found. |
-| GET    | `/individ/{id}` | Get an individ. Returns 404 if the id is unknown. |
-| PUT    | `/individ/{id}` | Create or update an individ and register the informationsutbyteshändelse that caused the update. `individ.id` must equal `id` in the path, otherwise 400. Returns 409 if the personnummer already belongs to another individ. |
+| Method | Path | Passed on as |
+|--------|------|--------------|
+| GET    | `/individ/{id}` | `readIndivid` |
+| POST   | `/individ/{individId}/inkomst` | `createInkomst`. Periodiseringar are added with POST periodisering. Returns 201. |
+| PATCH  | `/individ/{individId}/inkomst/{inkomstId}` | `updateInkomst`. Only the fields sent are changed. |
+| POST   | `/individ/{individId}/inkomst/{inkomstId}/periodisering` | `createPeriodisering`. Returns 201. |
+| PATCH  | `/individ/{individId}/inkomst/{inkomstId}/periodisering/{periodiseringId}` | `updatePeriodisering`. Only the fields sent are changed. |
 
-Data is held in memory and is lost when the service restarts.
+Informationsregistrering's 404 and 400 are passed through. If it cannot be reached the answer is 503, and any other
+error gives 500.
+
+## Informationsutbyteshändelse
+
+Every POST and PATCH passes on an informationsutbyteshändelse built from:
+
+| Field | Source |
+|-------|--------|
+| `uppgiftslamnandeTypId`, `kanaltypId`, `orsak` | The request |
+| `mottagare` | The `varde` of the identity that the identity service (`rimfrost-adapter-identity`) resolves from the request's `Authorization` header, e.g. `typId` `userId`. Must be a UUID, otherwise 500 |
+| `handelsestatus` | Config `informationsutbyte.handelsestatus` |
+| `id`, `externreferensId` | A new random UUID per call |
+| `handelsedatum` | The time of the call |
+
+A missing `Authorization` header, or one the identity service rejects, gives 401. An unavailable identity service
+gives 503.
+
+## Configuration
+
+| Property | Default |
+|----------|---------|
+| `informationsregistrering.api.base-url` | `http://rimfrost-k8s-informationsregistrering:8080` |
+| `quarkus.rest-client.identity-api.url` | `http://rimfrost-k8s-identity:8080` |
+| `informationsutbyte.handelsestatus` | None outside dev and test; the service does not start without it (env `INFORMATIONSUTBYTE_HANDELSESTATUS`) |
 
 ## Build
 
