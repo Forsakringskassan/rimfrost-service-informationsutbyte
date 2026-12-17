@@ -24,9 +24,6 @@ import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.m
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PostPeriodiseringRequest;
 
 @ApplicationScoped
-@Path("")
-@Consumes(MediaType.APPLICATION_JSON)
-@Produces(MediaType.APPLICATION_JSON)
 public class PeriodiseringController implements PeriodiseringControllerApi
 {
    @Inject
@@ -42,11 +39,8 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    HttpHeaders headers;
 
    @Override
-   @POST
-   @Path("/individ/{individId}/inkomst/{inkomstId}/periodisering")
-   @ResponseStatus(201)
-   public Periodisering postPeriodisering(@PathParam("individId") UUID individId,
-         @PathParam("inkomstId") UUID inkomstId, @Valid @NotNull PostPeriodiseringRequest postPeriodiseringRequest)
+   public Periodisering postPeriodisering(UUID individId, UUID inkomstId, 
+      PostPeriodiseringRequest postPeriodiseringRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
       var periodisering = service.postPeriodisering(individId, inkomstId,
@@ -56,11 +50,8 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    }
 
    @Override
-   @PATCH
-   @Path("/individ/{individId}/inkomst/{inkomstId}/periodisering/{periodiseringId}")
-   public Periodisering patchPeriodisering(@PathParam("individId") UUID individId,
-         @PathParam("inkomstId") UUID inkomstId, @PathParam("periodiseringId") UUID periodiseringId,
-         @Valid @NotNull PatchPeriodiseringRequest patchPeriodiseringRequest)
+   public Periodisering patchPeriodisering(UUID individId, UUID inkomstId, UUID periodiseringId,
+      PatchPeriodiseringRequest patchPeriodiseringRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
       var periodisering = service.patchPeriodisering(individId, inkomstId, periodiseringId,
