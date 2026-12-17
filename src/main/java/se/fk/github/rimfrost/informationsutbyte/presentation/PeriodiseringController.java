@@ -6,6 +6,7 @@ import org.jboss.resteasy.reactive.ResponseStatus;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Context;
@@ -38,7 +39,7 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    @POST
    @Path("/individ/{individId}/inkomst/{inkomstId}/periodisering")
    @ResponseStatus(201)
-   public Periodisering postPeriodisering(UUID individId, UUID inkomstId,
+   public @Valid Periodisering postPeriodisering(UUID individId, UUID inkomstId,
          PostPeriodiseringRequest postPeriodiseringRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
@@ -49,7 +50,7 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    }
 
    @Override
-   public Periodisering patchPeriodisering(UUID individId, UUID inkomstId, UUID periodiseringId,
+   public @Valid Periodisering patchPeriodisering(UUID individId, UUID inkomstId, UUID periodiseringId,
          PatchPeriodiseringRequest patchPeriodiseringRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
