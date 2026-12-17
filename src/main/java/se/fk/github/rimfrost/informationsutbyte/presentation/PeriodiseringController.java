@@ -39,8 +39,8 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    HttpHeaders headers;
 
    @Override
-   public Periodisering postPeriodisering(UUID individId, UUID inkomstId, 
-      PostPeriodiseringRequest postPeriodiseringRequest)
+   public Periodisering postPeriodisering(UUID individId, UUID inkomstId,
+         PostPeriodiseringRequest postPeriodiseringRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
       var periodisering = service.postPeriodisering(individId, inkomstId,
@@ -51,7 +51,7 @@ public class PeriodiseringController implements PeriodiseringControllerApi
 
    @Override
    public Periodisering patchPeriodisering(UUID individId, UUID inkomstId, UUID periodiseringId,
-      PatchPeriodiseringRequest patchPeriodiseringRequest)
+         PatchPeriodiseringRequest patchPeriodiseringRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
       var periodisering = service.patchPeriodisering(individId, inkomstId, periodiseringId,
