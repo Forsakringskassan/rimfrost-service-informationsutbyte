@@ -9,4 +9,4 @@ jobs:
       actions: read
       contents: read
       packages: write
-    uses: Forsakringskassan/.github/.github/workflows/bundle-maven-quarkus-ci.yaml@7dc0edc0051d2e7b37cfbe45b51841141ee3a835 # main
+    uses: Forsakringskassan/.github/.github/workflows/bundle-maven-quarkus-ci.yaml@28e041c5b1e7332e63b70e96dff5600562549468 # main
