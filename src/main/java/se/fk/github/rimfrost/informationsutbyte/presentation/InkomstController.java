@@ -8,7 +8,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import se.fk.github.rimfrost.informationsutbyte.logic.service.InformationsutbyteService;
@@ -39,7 +38,7 @@ public class InkomstController implements InkomstControllerApi
    @POST
    @Path("/individ/{individId}/inkomst")
    @ResponseStatus(201)
-   public Inkomst postInkomst(@PathParam("individId") UUID individId, PostInkomstRequest postInkomstRequest)
+   public Inkomst postInkomst(UUID individId, PostInkomstRequest postInkomstRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
       var inkomst = service.postInkomst(individId, mapper.toNyInkomstDTO(postInkomstRequest.getInkomst()),

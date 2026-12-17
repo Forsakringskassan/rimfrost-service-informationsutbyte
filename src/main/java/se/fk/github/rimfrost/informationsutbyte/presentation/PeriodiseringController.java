@@ -8,7 +8,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import se.fk.github.rimfrost.informationsutbyte.logic.service.InformationsutbyteService;
@@ -39,7 +38,7 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    @POST
    @Path("/individ/{individId}/inkomst/{inkomstId}/periodisering")
    @ResponseStatus(201)
-   public Periodisering postPeriodisering(@PathParam("individId") UUID individId, @PathParam("inkomstId") UUID inkomstId,
+   public Periodisering postPeriodisering(UUID individId, UUID inkomstId,
          PostPeriodiseringRequest postPeriodiseringRequest)
    {
       var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
