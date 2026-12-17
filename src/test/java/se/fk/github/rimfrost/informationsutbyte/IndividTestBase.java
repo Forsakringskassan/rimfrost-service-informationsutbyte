@@ -2,17 +2,25 @@ package se.fk.github.rimfrost.informationsutbyte;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.config.ObjectMapperConfig.objectMapperConfig;
+import static org.mockito.Mockito.when;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.AUTHORIZATION;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.HANDLAGGARE_ID;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.HANDLAGGARE_PNR;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.PNR_TYP_ID;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import io.quarkus.test.InjectMock;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
 import java.util.UUID;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Idtyp;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Individ;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PutIndividRequest;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.SokIndividResponse;
+import org.junit.jupiter.api.BeforeEach;
+import se.fk.rimfrost.adapter.individ.adapter.IndividAdapter;
+import se.fk.rimfrost.adapter.individ.model.ImmutableIdtyp;
+import se.fk.rimfrost.adapter.individ.model.ImmutableIndivid;
+import se.fk.rimfrost.adapter.informationsregistrering.adapter.InformationsregistreringAdapter;
 
 public abstract class IndividTestBase
 {
@@ -24,48 +32,50 @@ public abstract class IndividTestBase
                   .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)));
    }
 
-   protected static Individ putIndivid(PutIndividRequest request)
+   /** Informationsregistrering; its HTTP behaviour is tested in the adapter's own repository. */
+   @InjectMock
+   InformationsregistreringAdapter adapter;
+
+   /** The individ service, which knows the handläggare in {@link IndividTestData#AUTHORIZATION}. */
+   @InjectMock
+   IndividAdapter individAdapter;
+
+   @BeforeEach
+   void individ_service_knows_handlaggare()
    {
-      return given().contentType(ContentType.JSON).body(request)
-            .put("/individ/" + request.getIndivid().getId())
-            .then().statusCode(200).extract().body().as(Individ.class);
+      when(individAdapter.searchIndivid(ImmutableIdtyp.builder().typId(PNR_TYP_ID).varde(HANDLAGGARE_PNR).build()))
+            .thenReturn(ImmutableIndivid.builder().id(HANDLAGGARE_ID).build());
    }
 
-   protected static void putIndivid(UUID id, Object body, int expectedStatusCode)
+   protected static String individPath(UUID individId)
    {
-      var request = given().contentType(ContentType.JSON);
-      if (body != null)
-      {
-         request.body(body);
-      }
-      request.put("/individ/" + id).then().statusCode(expectedStatusCode);
+      return "/individ/" + individId;
    }
 
-   protected static Individ getIndivid(UUID id)
+   protected static String inkomstPath(UUID individId)
    {
-      return given().get("/individ/" + id)
-            .then().statusCode(200).extract().body().as(Individ.class);
+      return individPath(individId) + "/inkomst";
    }
 
-   protected static void getIndivid(UUID id, int expectedStatusCode)
+   protected static String inkomstPath(UUID individId, UUID inkomstId)
    {
-      given().get("/individ/" + id).then().statusCode(expectedStatusCode);
+      return inkomstPath(individId) + "/" + inkomstId;
    }
 
-   protected static SokIndividResponse searchIndivid(Idtyp idtyp)
+   protected static String periodiseringPath(UUID individId, UUID inkomstId)
    {
-      return given().contentType(ContentType.JSON).body(idtyp)
-            .post("/individ/sok")
-            .then().statusCode(200).extract().body().as(SokIndividResponse.class);
+      return inkomstPath(individId, inkomstId) + "/periodisering";
    }
 
-   protected static void searchIndivid(Object body, int expectedStatusCode)
+   protected static String periodiseringPath(UUID individId, UUID inkomstId, UUID periodiseringId)
    {
-      var request = given().contentType(ContentType.JSON);
-      if (body != null)
-      {
-         request.body(body);
-      }
-      request.post("/individ/sok").then().statusCode(expectedStatusCode);
+      return periodiseringPath(individId, inkomstId) + "/" + periodiseringId;
+   }
+
+   /** A JSON request with a valid Authorization header and the body, if not null. */
+   protected static RequestSpecification authorized(Object body)
+   {
+      var request = given().contentType(ContentType.JSON).header("Authorization", AUTHORIZATION);
+      return body == null ? request : request.body(body);
    }
 }

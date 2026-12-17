@@ -28,7 +28,27 @@
     <dependency>
       <groupId>se.fk.rimfrost.informationsutbyte</groupId>
       <artifactId>rimfrost-service-informationsutbyte-openapi-jaxrs-spec</artifactId>
+      <version>0.0.4</version>
+    </dependency>
+    <dependency>
+      <groupId>se.fk.rimfrost.adapter.identity</groupId>
+      <artifactId>rimfrost-adapter-identity</artifactId>
+      <version>0.0.2</version>
+    </dependency>
+    <dependency>
+      <groupId>se.fk.rimfrost.adapter.individ</groupId>
+      <artifactId>rimfrost-adapter-individ</artifactId>
+      <version>0.0.3</version>
+    </dependency>
+    <dependency>
+      <groupId>se.fk.rimfrost.adapter.informationsregistrering</groupId>
+      <artifactId>rimfrost-adapter-informationsregistrering</artifactId>
       <version>0.0.1</version>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-junit-mockito</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 

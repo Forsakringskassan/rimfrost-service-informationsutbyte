@@ -2,156 +2,75 @@ package se.fk.github.rimfrost.informationsutbyte.presentation.util;
 
 import java.util.UUID;
 import jakarta.enterprise.context.ApplicationScoped;
-import se.fk.github.rimfrost.informationsutbyte.logic.dto.*;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.HandelseUnderlag;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableHandelseUnderlag;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableInkomstPatchDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyInkomstAvKapitalDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyInkomstAvNaringsverksamhetDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyInkomstAvTjanstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyPeriodiseringDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutablePeriodiseringPatchDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.IndividDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstAvKapitalDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstAvNaringsverksamhetDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstAvTjanstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstPatchDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.NyInkomstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.NyPeriodiseringDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.PeriodiseringDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.PeriodiseringPatchDTO;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.FysiskPerson;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Idtyp;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Individ;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Informationsutbyteshandelse;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Inkomst;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.InkomstAvKapital;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.InkomstAvNaringsverksamhet;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.InkomstAvTjanst;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.InkomstPatch;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.NyInkomst;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.NyInkomstAvKapital;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.NyInkomstAvNaringsverksamhet;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.NyInkomstAvTjanst;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.NyPeriodisering;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Periodisering;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PutIndividRequest;
-import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.SokIndividResponse;
+import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PeriodiseringPatch;
 
+/** Maps between the informationsutbyte API models and the logic layer's DTOs. */
 @ApplicationScoped
 public class PresentationMapper
 {
-   public IndividSokRequest toIndividSokRequest(Idtyp idtyp)
+   public HandelseUnderlag toHandelseUnderlag(Informationsutbyteshandelse handelse, UUID mottagare)
    {
-      return ImmutableIndividSokRequest.builder()
-            .identifierare(toIdtypDTO(idtyp))
+      return ImmutableHandelseUnderlag.builder()
+            .uppgiftslamnandeTypId(handelse.getUppgiftslamnandeTypId())
+            .mottagare(mottagare)
+            .kanaltypId(handelse.getKanaltypId())
+            .orsak(handelse.getOrsak())
             .build();
    }
 
-   public SokIndividResponse toSokIndividResponse(IndividSokResponse response)
+   public NyInkomstDTO toNyInkomstDTO(NyInkomst inkomst)
    {
-      var sokIndividResponse = new SokIndividResponse();
-      sokIndividResponse.setId(response.id());
-      sokIndividResponse.setFornamn(response.fornamn());
-      sokIndividResponse.setEfternamn(response.efternamn());
-      return sokIndividResponse;
-   }
-
-   public IndividGetRequest toIndividGetRequest(UUID individId)
-   {
-      return ImmutableIndividGetRequest.builder()
-            .individId(individId)
-            .build();
-   }
-
-   public IndividPutRequest toIndividPutRequest(PutIndividRequest putIndividRequest)
-   {
-      return ImmutableIndividPutRequest.builder()
-            .individ(toIndividDTO(putIndividRequest.getIndivid()))
-            .informationsutbyteshandelse(
-                  toInformationsutbyteshandelseDTO(putIndividRequest.getInformationsutbyteshandelse()))
-            .build();
-   }
-
-   public Individ toIndivid(IndividDTO individDTO)
-   {
-      var individ = new Individ();
-      individ.setId(individDTO.id());
-      individ.setFysiskPerson(toFysiskPerson(individDTO.fysiskPerson()));
-      return individ;
-   }
-
-   private IndividDTO toIndividDTO(Individ individ)
-   {
-      return ImmutableIndividDTO.builder()
-            .id(individ.getId())
-            .fysiskPerson(toFysiskPersonDTO(individ.getFysiskPerson()))
-            .build();
-   }
-
-   private FysiskPerson toFysiskPerson(FysiskPersonDTO fysiskPersonDTO)
-   {
-      var fysiskPerson = new FysiskPerson();
-      fysiskPerson.setPnr(fysiskPersonDTO.pnr());
-      fysiskPerson.setFornamn(fysiskPersonDTO.fornamn());
-      fysiskPerson.setEfternamn(fysiskPersonDTO.efternamn());
-      fysiskPerson.setKon(fysiskPersonDTO.kon());
-      fysiskPerson.setInkomster(fysiskPersonDTO.inkomster().stream().map(this::toInkomst).toList());
-      return fysiskPerson;
-   }
-
-   private FysiskPersonDTO toFysiskPersonDTO(FysiskPerson fysiskPerson)
-   {
-      return ImmutableFysiskPersonDTO.builder()
-            .pnr(fysiskPerson.getPnr())
-            .fornamn(fysiskPerson.getFornamn())
-            .efternamn(fysiskPerson.getEfternamn())
-            .kon(fysiskPerson.getKon())
-            .inkomster(fysiskPerson.getInkomster().stream().map(this::toInkomstDTO).toList())
-            .build();
-   }
-
-   private Inkomst toInkomst(InkomstDTO inkomstDTO)
-   {
-      // @formatter:off
-      Inkomst inkomst = switch (inkomstDTO)
-      {
-         case InkomstAvTjanstDTO tjanstDTO ->
-         {
-            var tjanst = new InkomstAvTjanst();
-            tjanst.setTyp(Inkomst.TypEnum.TJANST);
-            tjanst.setPeriodiseringar(tjanstDTO.periodiseringar().stream().map(this::toPeriodisering).toList());
-            yield tjanst;
-         }
-         case InkomstAvKapitalDTO kapitalDTO ->
-         {
-            var kapital = new InkomstAvKapital();
-            kapital.setTyp(Inkomst.TypEnum.KAPITAL);
-            yield kapital;
-         }
-         case InkomstAvNaringsverksamhetDTO naringsverksamhetDTO ->
-         {
-            var naringsverksamhet = new InkomstAvNaringsverksamhet();
-            naringsverksamhet.setTyp(Inkomst.TypEnum.NARINGSVERKSAMHET);
-            yield naringsverksamhet;
-         }
-      };
-      inkomst.setId(inkomstDTO.id());
-      inkomst.setVersion(inkomstDTO.version());
-      inkomst.setBelopp(inkomstDTO.belopp());
-      inkomst.setDatum(inkomstDTO.datum());
-      inkomst.setFrom(inkomstDTO.from());
-      inkomst.setTom(inkomstDTO.tom());
-      inkomst.setBeskrivning(inkomstDTO.beskrivning());
-      return inkomst;
-      // @formatter:on
-   }
-
-   private InkomstDTO toInkomstDTO(Inkomst inkomst)
-   {
-      // The subclass decides the DTO type; typ is the discriminator Jackson already used to pick the subclass.
+      // The subclass decides the typ; typ is the discriminator Jackson already used to pick the subclass.
       // @formatter:off
       return switch (inkomst)
       {
-         case InkomstAvTjanst tjanst -> ImmutableInkomstAvTjanstDTO.builder()
-                  .id(tjanst.getId())
-                  .version(tjanst.getVersion())
+         case NyInkomstAvTjanst tjanst -> ImmutableNyInkomstAvTjanstDTO.builder()
                   .belopp(tjanst.getBelopp())
                   .datum(tjanst.getDatum())
                   .from(tjanst.getFrom())
                   .tom(tjanst.getTom())
                   .beskrivning(tjanst.getBeskrivning())
-                  .periodiseringar(tjanst.getPeriodiseringar().stream().map(this::toPeriodiseringDTO).toList())
                   .build();
-         case InkomstAvKapital kapital -> ImmutableInkomstAvKapitalDTO.builder()
-                  .id(kapital.getId())
-                  .version(kapital.getVersion())
+         case NyInkomstAvKapital kapital -> ImmutableNyInkomstAvKapitalDTO.builder()
                   .belopp(kapital.getBelopp())
                   .datum(kapital.getDatum())
                   .from(kapital.getFrom())
                   .tom(kapital.getTom())
                   .beskrivning(kapital.getBeskrivning())
                   .build();
-         case InkomstAvNaringsverksamhet naringsverksamhet -> ImmutableInkomstAvNaringsverksamhetDTO.builder()
-                  .id(naringsverksamhet.getId())
-                  .version(naringsverksamhet.getVersion())
+         case NyInkomstAvNaringsverksamhet naringsverksamhet -> ImmutableNyInkomstAvNaringsverksamhetDTO.builder()
                   .belopp(naringsverksamhet.getBelopp())
                   .datum(naringsverksamhet.getDatum())
                   .from(naringsverksamhet.getFrom())
@@ -163,44 +82,94 @@ public class PresentationMapper
       // @formatter:on
    }
 
-   private Periodisering toPeriodisering(PeriodiseringDTO periodiseringDTO)
+   public InkomstPatchDTO toInkomstPatchDTO(InkomstPatch patch)
    {
-      var periodisering = new Periodisering();
-      periodisering.setId(periodiseringDTO.id());
-      periodisering.setVersion(periodiseringDTO.version());
-      periodisering.setFrom(periodiseringDTO.from());
-      periodisering.setTom(periodiseringDTO.tom());
-      periodisering.setSummaForPeriod(periodiseringDTO.summaForPeriod());
-      return periodisering;
+      return ImmutableInkomstPatchDTO.builder()
+            .belopp(patch.getBelopp())
+            .datum(patch.getDatum())
+            .from(patch.getFrom())
+            .tom(patch.getTom())
+            .beskrivning(patch.getBeskrivning())
+            .build();
    }
 
-   private PeriodiseringDTO toPeriodiseringDTO(Periodisering periodisering)
+   public NyPeriodiseringDTO toNyPeriodiseringDTO(NyPeriodisering periodisering)
    {
-      return ImmutablePeriodiseringDTO.builder()
-            .id(periodisering.getId())
-            .version(periodisering.getVersion())
+      return ImmutableNyPeriodiseringDTO.builder()
             .from(periodisering.getFrom())
             .tom(periodisering.getTom())
             .summaForPeriod(periodisering.getSummaForPeriod())
             .build();
    }
 
-   private InformationsutbyteshandelseDTO toInformationsutbyteshandelseDTO(Informationsutbyteshandelse handelse)
+   public PeriodiseringPatchDTO toPeriodiseringPatchDTO(PeriodiseringPatch patch)
    {
-      return ImmutableInformationsutbyteshandelseDTO.builder()
-            .uppgiftslamnandeTypId(handelse.getUppgiftslamnandeTypId())
-            .mottagare(toIdtypDTO(handelse.getMottagare()))
-            .kanaltypId(handelse.getKanaltypId())
-            .orsak(handelse.getOrsak())
-            .handelsedatum(handelse.getHandelsedatum())
+      return ImmutablePeriodiseringPatchDTO.builder()
+            .from(patch.getFrom())
+            .tom(patch.getTom())
+            .summaForPeriod(patch.getSummaForPeriod())
             .build();
    }
 
-   private IdtypDTO toIdtypDTO(Idtyp idtyp)
+   public Individ toIndivid(IndividDTO source)
    {
-      return ImmutableIdtypDTO.builder()
-            .typId(idtyp.getTypId())
-            .varde(idtyp.getVarde())
-            .build();
+      var fysiskPerson = new FysiskPerson();
+      fysiskPerson.setPnr(source.fysiskPerson().pnr());
+      fysiskPerson.setFornamn(source.fysiskPerson().fornamn());
+      fysiskPerson.setEfternamn(source.fysiskPerson().efternamn());
+      fysiskPerson.setKon(source.fysiskPerson().kon());
+      fysiskPerson.setInkomster(source.fysiskPerson().inkomster().stream().map(this::toInkomst).toList());
+
+      var individ = new Individ();
+      individ.setId(source.id());
+      individ.setFysiskPerson(fysiskPerson);
+      return individ;
+   }
+
+   public Inkomst toInkomst(InkomstDTO source)
+   {
+      // @formatter:off
+      Inkomst inkomst = switch (source)
+      {
+         case InkomstAvTjanstDTO tjanstSource ->
+         {
+            var tjanst = new InkomstAvTjanst();
+            tjanst.setTyp(Inkomst.TypEnum.TJANST);
+            tjanst.setPeriodiseringar(tjanstSource.periodiseringar().stream().map(this::toPeriodisering).toList());
+            yield tjanst;
+         }
+         case InkomstAvKapitalDTO kapitalSource ->
+         {
+            var kapital = new InkomstAvKapital();
+            kapital.setTyp(Inkomst.TypEnum.KAPITAL);
+            yield kapital;
+         }
+         case InkomstAvNaringsverksamhetDTO naringSource ->
+         {
+            var naringsverksamhet = new InkomstAvNaringsverksamhet();
+            naringsverksamhet.setTyp(Inkomst.TypEnum.NARINGSVERKSAMHET);
+            yield naringsverksamhet;
+         }
+      };
+      inkomst.setId(source.id());
+      inkomst.setVersion(source.version());
+      inkomst.setBelopp(source.belopp());
+      inkomst.setDatum(source.datum());
+      inkomst.setFrom(source.from());
+      inkomst.setTom(source.tom());
+      inkomst.setBeskrivning(source.beskrivning());
+      return inkomst;
+      // @formatter:on
+   }
+
+   public Periodisering toPeriodisering(PeriodiseringDTO source)
+   {
+      var periodisering = new Periodisering();
+      periodisering.setId(source.id());
+      periodisering.setVersion(source.version());
+      periodisering.setFrom(source.from());
+      periodisering.setTom(source.tom());
+      periodisering.setSummaForPeriod(source.summaForPeriod());
+      return periodisering;
    }
 }
