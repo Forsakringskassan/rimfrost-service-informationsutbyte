@@ -4,12 +4,22 @@ import java.util.UUID;
 import jakarta.enterprise.context.ApplicationScoped;
 import se.fk.github.rimfrost.informationsutbyte.logic.dto.HandelseUnderlag;
 import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableHandelseUnderlag;
-import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstPatch;
-import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvKapital;
-import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvNaringsverksamhet;
-import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvTjanst;
-import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyPeriodisering;
-import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutablePeriodiseringPatch;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableInkomstPatchDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyInkomstAvKapitalDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyInkomstAvNaringsverksamhetDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyInkomstAvTjanstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutableNyPeriodiseringDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.ImmutablePeriodiseringPatchDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.IndividDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstAvKapitalDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstAvNaringsverksamhetDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstAvTjanstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.InkomstPatchDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.NyInkomstDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.NyPeriodiseringDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.PeriodiseringDTO;
+import se.fk.github.rimfrost.informationsutbyte.logic.dto.PeriodiseringPatchDTO;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.FysiskPerson;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Individ;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Informationsutbyteshandelse;
@@ -26,10 +36,7 @@ import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.m
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Periodisering;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PeriodiseringPatch;
 
-/**
- * Maps between the informationsutbyte API models (imported) and the informationsregistrering adapter models (written
- * out in full, since the two share class names).
- */
+/** Maps between the informationsutbyte API models and the logic layer's DTOs. */
 @ApplicationScoped
 public class PresentationMapper
 {
@@ -43,27 +50,27 @@ public class PresentationMapper
             .build();
    }
 
-   public se.fk.rimfrost.adapter.informationsregistrering.model.NyInkomst toNyInkomst(NyInkomst inkomst)
+   public NyInkomstDTO toNyInkomstDTO(NyInkomst inkomst)
    {
       // The subclass decides the typ; typ is the discriminator Jackson already used to pick the subclass.
       // @formatter:off
       return switch (inkomst)
       {
-         case NyInkomstAvTjanst tjanst -> ImmutableNyInkomstAvTjanst.builder()
+         case NyInkomstAvTjanst tjanst -> ImmutableNyInkomstAvTjanstDTO.builder()
                   .belopp(tjanst.getBelopp())
                   .datum(tjanst.getDatum())
                   .from(tjanst.getFrom())
                   .tom(tjanst.getTom())
                   .beskrivning(tjanst.getBeskrivning())
                   .build();
-         case NyInkomstAvKapital kapital -> ImmutableNyInkomstAvKapital.builder()
+         case NyInkomstAvKapital kapital -> ImmutableNyInkomstAvKapitalDTO.builder()
                   .belopp(kapital.getBelopp())
                   .datum(kapital.getDatum())
                   .from(kapital.getFrom())
                   .tom(kapital.getTom())
                   .beskrivning(kapital.getBeskrivning())
                   .build();
-         case NyInkomstAvNaringsverksamhet naringsverksamhet -> ImmutableNyInkomstAvNaringsverksamhet.builder()
+         case NyInkomstAvNaringsverksamhet naringsverksamhet -> ImmutableNyInkomstAvNaringsverksamhetDTO.builder()
                   .belopp(naringsverksamhet.getBelopp())
                   .datum(naringsverksamhet.getDatum())
                   .from(naringsverksamhet.getFrom())
@@ -75,9 +82,9 @@ public class PresentationMapper
       // @formatter:on
    }
 
-   public se.fk.rimfrost.adapter.informationsregistrering.model.InkomstPatch toInkomstPatch(InkomstPatch patch)
+   public InkomstPatchDTO toInkomstPatchDTO(InkomstPatch patch)
    {
-      return ImmutableInkomstPatch.builder()
+      return ImmutableInkomstPatchDTO.builder()
             .belopp(patch.getBelopp())
             .datum(patch.getDatum())
             .from(patch.getFrom())
@@ -86,27 +93,25 @@ public class PresentationMapper
             .build();
    }
 
-   public se.fk.rimfrost.adapter.informationsregistrering.model.NyPeriodisering toNyPeriodisering(
-         NyPeriodisering periodisering)
+   public NyPeriodiseringDTO toNyPeriodiseringDTO(NyPeriodisering periodisering)
    {
-      return ImmutableNyPeriodisering.builder()
+      return ImmutableNyPeriodiseringDTO.builder()
             .from(periodisering.getFrom())
             .tom(periodisering.getTom())
             .summaForPeriod(periodisering.getSummaForPeriod())
             .build();
    }
 
-   public se.fk.rimfrost.adapter.informationsregistrering.model.PeriodiseringPatch toPeriodiseringPatch(
-         PeriodiseringPatch patch)
+   public PeriodiseringPatchDTO toPeriodiseringPatchDTO(PeriodiseringPatch patch)
    {
-      return ImmutablePeriodiseringPatch.builder()
+      return ImmutablePeriodiseringPatchDTO.builder()
             .from(patch.getFrom())
             .tom(patch.getTom())
             .summaForPeriod(patch.getSummaForPeriod())
             .build();
    }
 
-   public Individ toIndivid(se.fk.rimfrost.adapter.informationsregistrering.model.Individ source)
+   public Individ toIndivid(IndividDTO source)
    {
       var fysiskPerson = new FysiskPerson();
       fysiskPerson.setPnr(source.fysiskPerson().pnr());
@@ -121,25 +126,25 @@ public class PresentationMapper
       return individ;
    }
 
-   public Inkomst toInkomst(se.fk.rimfrost.adapter.informationsregistrering.model.Inkomst source)
+   public Inkomst toInkomst(InkomstDTO source)
    {
       // @formatter:off
       Inkomst inkomst = switch (source)
       {
-         case se.fk.rimfrost.adapter.informationsregistrering.model.InkomstAvTjanst tjanstSource ->
+         case InkomstAvTjanstDTO tjanstSource ->
          {
             var tjanst = new InkomstAvTjanst();
             tjanst.setTyp(Inkomst.TypEnum.TJANST);
             tjanst.setPeriodiseringar(tjanstSource.periodiseringar().stream().map(this::toPeriodisering).toList());
             yield tjanst;
          }
-         case se.fk.rimfrost.adapter.informationsregistrering.model.InkomstAvKapital kapitalSource ->
+         case InkomstAvKapitalDTO kapitalSource ->
          {
             var kapital = new InkomstAvKapital();
             kapital.setTyp(Inkomst.TypEnum.KAPITAL);
             yield kapital;
          }
-         case se.fk.rimfrost.adapter.informationsregistrering.model.InkomstAvNaringsverksamhet naringSource ->
+         case InkomstAvNaringsverksamhetDTO naringSource ->
          {
             var naringsverksamhet = new InkomstAvNaringsverksamhet();
             naringsverksamhet.setTyp(Inkomst.TypEnum.NARINGSVERKSAMHET);
@@ -157,7 +162,7 @@ public class PresentationMapper
       // @formatter:on
    }
 
-   public Periodisering toPeriodisering(se.fk.rimfrost.adapter.informationsregistrering.model.Periodisering source)
+   public Periodisering toPeriodisering(PeriodiseringDTO source)
    {
       var periodisering = new Periodisering();
       periodisering.setId(source.id());

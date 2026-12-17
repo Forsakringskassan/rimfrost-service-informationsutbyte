@@ -2,7 +2,11 @@ package se.fk.github.rimfrost.informationsutbyte;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.config.ObjectMapperConfig.objectMapperConfig;
+import static org.mockito.Mockito.when;
 import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.AUTHORIZATION;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.HANDLAGGARE_ID;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.HANDLAGGARE_PNR;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.PNR_TYP_ID;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -12,6 +16,10 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import se.fk.rimfrost.adapter.individ.adapter.IndividAdapter;
+import se.fk.rimfrost.adapter.individ.model.ImmutableIdtyp;
+import se.fk.rimfrost.adapter.individ.model.ImmutableIndivid;
 import se.fk.rimfrost.adapter.informationsregistrering.adapter.InformationsregistreringAdapter;
 
 public abstract class IndividTestBase
@@ -27,6 +35,17 @@ public abstract class IndividTestBase
    /** Informationsregistrering; its HTTP behaviour is tested in the adapter's own repository. */
    @InjectMock
    InformationsregistreringAdapter adapter;
+
+   /** The individ service, which knows the handläggare in {@link IndividTestData#AUTHORIZATION}. */
+   @InjectMock
+   IndividAdapter individAdapter;
+
+   @BeforeEach
+   void individ_service_knows_handlaggare()
+   {
+      when(individAdapter.searchIndivid(ImmutableIdtyp.builder().typId(PNR_TYP_ID).varde(HANDLAGGARE_PNR).build()))
+            .thenReturn(ImmutableIndivid.builder().id(HANDLAGGARE_ID).build());
+   }
 
    protected static String individPath(UUID individId)
    {

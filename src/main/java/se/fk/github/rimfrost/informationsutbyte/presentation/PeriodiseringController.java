@@ -16,7 +16,7 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import se.fk.github.rimfrost.informationsutbyte.logic.service.InformationsutbyteService;
-import se.fk.github.rimfrost.informationsutbyte.presentation.identity.MottagareResolver;
+import se.fk.github.rimfrost.informationsutbyte.logic.service.MottagareService;
 import se.fk.github.rimfrost.informationsutbyte.presentation.util.PresentationMapper;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.PeriodiseringControllerApi;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.PatchPeriodiseringRequest;
@@ -36,7 +36,7 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    PresentationMapper mapper;
 
    @Inject
-   MottagareResolver mottagareResolver;
+   MottagareService mottagareService;
 
    @Context
    HttpHeaders headers;
@@ -48,9 +48,9 @@ public class PeriodiseringController implements PeriodiseringControllerApi
    public Periodisering postPeriodisering(@PathParam("individId") UUID individId,
          @PathParam("inkomstId") UUID inkomstId, @Valid @NotNull PostPeriodiseringRequest postPeriodiseringRequest)
    {
-      var mottagare = mottagareResolver.resolve(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
+      var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
       var periodisering = service.postPeriodisering(individId, inkomstId,
-            mapper.toNyPeriodisering(postPeriodiseringRequest.getPeriodisering()),
+            mapper.toNyPeriodiseringDTO(postPeriodiseringRequest.getPeriodisering()),
             mapper.toHandelseUnderlag(postPeriodiseringRequest.getInformationsutbyteshandelse(), mottagare));
       return mapper.toPeriodisering(periodisering);
    }
@@ -62,9 +62,9 @@ public class PeriodiseringController implements PeriodiseringControllerApi
          @PathParam("inkomstId") UUID inkomstId, @PathParam("periodiseringId") UUID periodiseringId,
          @Valid @NotNull PatchPeriodiseringRequest patchPeriodiseringRequest)
    {
-      var mottagare = mottagareResolver.resolve(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
+      var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
       var periodisering = service.patchPeriodisering(individId, inkomstId, periodiseringId,
-            mapper.toPeriodiseringPatch(patchPeriodiseringRequest.getPeriodisering()),
+            mapper.toPeriodiseringPatchDTO(patchPeriodiseringRequest.getPeriodisering()),
             mapper.toHandelseUnderlag(patchPeriodiseringRequest.getInformationsutbyteshandelse(), mottagare));
       return mapper.toPeriodisering(periodisering);
    }

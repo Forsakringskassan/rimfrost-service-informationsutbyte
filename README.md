@@ -26,13 +26,13 @@ Every POST and PATCH passes on an informationsutbyteshändelse built from:
 | Field | Source |
 |-------|--------|
 | `uppgiftslamnandeTypId`, `kanaltypId`, `orsak` | The request |
-| `mottagare` | The `varde` of the identity that the identity service (`rimfrost-adapter-identity`) resolves from the request's `Authorization` header, e.g. `typId` `userId`. Must be a UUID, otherwise 500 |
+| `mottagare` | The id of the individ that the individ service (`rimfrost-adapter-individ`) finds for the identity (`typId` and `varde`) that the identity service (`rimfrost-adapter-identity`) resolves from the request's `Authorization` header. The `typId` must be a UUID, otherwise 500 |
 | `handelsestatus` | Config `informationsutbyte.handelsestatus` |
 | `id`, `externreferensId` | A new random UUID per call |
 | `handelsedatum` | The time of the call |
 
 A missing `Authorization` header, or one the identity service rejects, gives 401. An unavailable identity service
-gives 503.
+gives 503. An identity the individ service does not know gives 403, and an unreachable individ service gives 503.
 
 ## Configuration
 
@@ -40,6 +40,7 @@ gives 503.
 |----------|---------|
 | `informationsregistrering.api.base-url` | `http://rimfrost-k8s-informationsregistrering:8080` |
 | `quarkus.rest-client.identity-api.url` | `http://rimfrost-k8s-identity:8080` |
+| `individ.api.base-url` | `http://rimfrost-k8s-individ:8080` |
 | `informationsutbyte.handelsestatus` | None outside dev and test; the service does not start without it (env `INFORMATIONSUTBYTE_HANDELSESTATUS`) |
 
 ## Build

@@ -27,9 +27,14 @@ import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.m
  */
 public class IndividTestData
 {
-   public static final UUID HANDLAGGARE_ID = UUID.fromString("4c34906c-03d9-425f-9a1a-062ef6eb88c7");
+   public static final UUID PNR_TYP_ID = UUID.fromString("4c34906c-03d9-425f-9a1a-062ef6eb88c7");
 
-   public static final String AUTHORIZATION = "Bearer userId:" + HANDLAGGARE_ID;
+   public static final String HANDLAGGARE_PNR = "19700101-1234";
+
+   /** The individ id the individ service gives for the handläggare. */
+   public static final UUID HANDLAGGARE_ID = UUID.fromString("ed7a3aba-7ba7-4639-b92f-87a8bb26989b");
+
+   public static final String AUTHORIZATION = "Bearer " + PNR_TYP_ID + ":" + HANDLAGGARE_PNR;
 
    /** Matches %test.informationsutbyte.handelsestatus. */
    public static final UUID HANDELSESTATUS = UUID.fromString("00000000-0000-0000-0000-000000000001");

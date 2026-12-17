@@ -1,7 +1,10 @@
 package se.fk.github.rimfrost.informationsutbyte;
 
 import static io.restassured.RestAssured.given;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.AUTHORIZATION;
 import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPatchInkomstRequest;
 import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPatchPeriodiseringRequest;
 import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPostInkomstRequestKapital;
@@ -11,6 +14,7 @@ import static se.fk.github.rimfrost.informationsutbyte.IndividTestData.createPos
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import jakarta.ws.rs.WebApplicationException;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -18,6 +22,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -155,9 +160,27 @@ public class IndividControllerValidationTest extends IndividTestBase
    }
 
    @Test
-   void should_return_500_on_post_inkomst_when_identity_varde_is_not_uuid()
+   void should_return_500_on_post_inkomst_when_identity_typ_id_is_not_uuid()
    {
-      postInkomstWithAuthorization("Bearer 4c34906c-03d9-425f-9a1a-062ef6eb88c7:197001011234").then().statusCode(500);
+      postInkomstWithAuthorization("Bearer not-a-uuid:varde").then().statusCode(500);
+   }
+
+   @Test
+   void should_return_403_on_post_inkomst_when_individ_service_does_not_know_identity()
+   {
+      postInkomstWithAuthorization("Bearer " + UUID.randomUUID() + ":unknown").then().statusCode(403);
+   }
+
+   @ParameterizedTest(name = "{0} gives {1}")
+   @CsvSource(
+   {
+         "400, 500", "500, 500", "503, 503"
+   })
+   void should_map_individ_service_error_to_status_on_post_inkomst(int individStatus, int status)
+   {
+      when(individAdapter.searchIndivid(any())).thenThrow(new WebApplicationException(individStatus));
+
+      postInkomstWithAuthorization(AUTHORIZATION).then().statusCode(status);
    }
 
    private Response postInkomstWithAuthorization(String authorization)

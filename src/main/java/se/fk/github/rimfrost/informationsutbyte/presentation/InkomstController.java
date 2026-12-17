@@ -16,7 +16,7 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.ResponseStatus;
 import se.fk.github.rimfrost.informationsutbyte.logic.service.InformationsutbyteService;
-import se.fk.github.rimfrost.informationsutbyte.presentation.identity.MottagareResolver;
+import se.fk.github.rimfrost.informationsutbyte.logic.service.MottagareService;
 import se.fk.github.rimfrost.informationsutbyte.presentation.util.PresentationMapper;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.InkomstControllerApi;
 import se.fk.rimfrost.informationsutbyte.jaxrsspec.controllers.generatedsource.model.Inkomst;
@@ -36,7 +36,7 @@ public class InkomstController implements InkomstControllerApi
    PresentationMapper mapper;
 
    @Inject
-   MottagareResolver mottagareResolver;
+   MottagareService mottagareService;
 
    @Context
    HttpHeaders headers;
@@ -48,8 +48,8 @@ public class InkomstController implements InkomstControllerApi
    public Inkomst postInkomst(@PathParam("individId") UUID individId,
          @Valid @NotNull PostInkomstRequest postInkomstRequest)
    {
-      var mottagare = mottagareResolver.resolve(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
-      var inkomst = service.postInkomst(individId, mapper.toNyInkomst(postInkomstRequest.getInkomst()),
+      var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
+      var inkomst = service.postInkomst(individId, mapper.toNyInkomstDTO(postInkomstRequest.getInkomst()),
             mapper.toHandelseUnderlag(postInkomstRequest.getInformationsutbyteshandelse(), mottagare));
       return mapper.toInkomst(inkomst);
    }
@@ -60,8 +60,8 @@ public class InkomstController implements InkomstControllerApi
    public Inkomst patchInkomst(@PathParam("individId") UUID individId, @PathParam("inkomstId") UUID inkomstId,
          @Valid @NotNull PatchInkomstRequest patchInkomstRequest)
    {
-      var mottagare = mottagareResolver.resolve(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
-      var inkomst = service.patchInkomst(individId, inkomstId, mapper.toInkomstPatch(patchInkomstRequest.getInkomst()),
+      var mottagare = mottagareService.getMottagare(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
+      var inkomst = service.patchInkomst(individId, inkomstId, mapper.toInkomstPatchDTO(patchInkomstRequest.getInkomst()),
             mapper.toHandelseUnderlag(patchInkomstRequest.getInformationsutbyteshandelse(), mottagare));
       return mapper.toInkomst(inkomst);
    }
