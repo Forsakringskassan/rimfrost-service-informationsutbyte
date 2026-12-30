@@ -2,6 +2,15 @@
 
 Changelog of rimfrost-service-informationsutbyte.
 
+## 0.1.0 (2026-12-28)
+
+### Features
+
+-  lägg till dep-check workflow för interna beroenden ([b9344](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte/commit/b934492849679ac) Ulf Slunga)  
+
+### Dependency updates
+
+- update forsakringskassan/.github digest to 28e041c ([6dc5d](https://github.com/Forsakringskassan/rimfrost-service-informationsutbyte/commit/6dc5db5f71d6e47) renovate[bot])  
 ## 0.0.2 (2026-12-17)
 
 ### Bug Fixes
